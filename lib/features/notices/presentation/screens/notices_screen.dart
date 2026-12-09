@@ -2,12 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/debug/mock_failure_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/notice.dart';
 import '../controllers/notices_controller.dart';
-import '../widgets/debug_simulation_sheet.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/notice_empty_view.dart';
 import '../widgets/notice_error_view.dart';
@@ -19,7 +17,6 @@ class NoticesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(noticesControllerProvider);
-    final failureConfig = ref.watch(mockFailureControllerProvider);
     final theme = Theme.of(context);
     final brightness = theme.brightness;
 
@@ -179,34 +176,6 @@ class NoticesScreen extends ConsumerWidget {
                   : Icons.dark_mode_outlined,
             ),
           ),
-          IconButton(
-            tooltip: 'debug_menu_title'.tr(),
-            onPressed: () {
-              showModalBottomSheet<void>(
-                context: context,
-                builder: (_) => const DebugSimulationSheet(),
-              );
-            },
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.tune_outlined),
-                if (failureConfig.hasArmedFailure)
-                  Positioned(
-                    right: -2,
-                    top: -2,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.error,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
       body: Column(
@@ -214,6 +183,7 @@ class NoticesScreen extends ConsumerWidget {
           if (viewState != null) _FilterBar(viewState: viewState),
           Expanded(
             child: asyncState.when(
+              skipError: false,
               loading: () => const NoticeSkeletonList(),
               error: (error, stackTrace) => NoticeErrorView(
                 onRetry: () =>

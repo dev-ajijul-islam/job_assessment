@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_initializing_formals
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -76,6 +77,16 @@ class MockNoticesInterceptor extends Interceptor {
     await _prefs.remove(_readStateKey);
   }
 
+  Future<bool> _hasInternetConnection() async {
+    try {
+      final result = await InternetAddress.lookup('google.com')
+          .timeout(const Duration(seconds: 3));
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -83,6 +94,18 @@ class MockNoticesInterceptor extends Interceptor {
   ) async {
     final path = options.path;
     final method = options.method.toUpperCase();
+
+    // Check actual internet connectivity
+    final isOnline = await _hasInternetConnection();
+    if (!isOnline) {
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+          message: 'No internet connection',
+        ),
+      );
+    }
 
     if (method == 'GET' && path == '/notices') {
       await Future<void>.delayed(loadDelay);

@@ -24,6 +24,26 @@ The presentation layer strictly imports only from `domain` and `core`. No screen
 
 ---
 
+## App Screenshots
+
+| Skeleton Loading | Bangla (Light Theme) | English (Light Theme) | In-Place Card Expansion |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/01_skeleton_loading.png" width="200"> | <img src="assets/screenshots/03_light_bn_main.png" width="200"> | <img src="assets/screenshots/02_light_en_main.png" width="200"> | <img src="assets/screenshots/04_notice_expanded.png" width="200"> |
+
+| Unread Filter | Dark Theme | Empty State | Save Failure Rollback |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/05_unread_filter.png" width="200"> | <img src="assets/screenshots/06_dark_mode.png" width="200"> | <img src="assets/screenshots/08_empty_state.png" width="200"> | <img src="assets/screenshots/09_mark_failed.png" width="200"> |
+
+---
+
+## Demo Video & Screen Recording
+
+A 30-second screen recording demonstrating skeleton loading, bilingual toggling, filter chips, optimistic mark-as-read, swipe gestures, and dark mode is available below:
+
+- 🎬 **30-Second Screen Recording**: [Notice 101 Video Demo](assets/screenshots/Screen_recording_20261209_132532.mp4)
+
+---
+
 ## Key Technical Decisions
 
 1. **5-Second Delayed Mock API**:
@@ -37,10 +57,7 @@ The presentation layer strictly imports only from `domain` and `core`. No screen
 3. **Persistent Read State**:
    - Read states are stored in memory inside the mock interceptor during the session and written to `SharedPreferences` so read statuses survive app restarts.
 
-4. **Deterministic Simulation Controls**:
-   - Tapping the tune icon in the App Bar opens a debug sheet with one-shot switches (`Fail next load once`, `Fail next save once`, `Reset all to initial state`). This allows testing Error and Rollback states deterministically without random network errors.
-
-5. **Accessibility & Design Palette**:
+4. **Accessibility & Design Palette**:
    - Unread items use typography (bold title), a "NEW" badge, and a dot indicator alongside colors so they stand out without depending on color alone.
    - Followed the brief's palette (`#0891B2`, `#E6F6FA`, `#0F2530`, `#E5484D`) with full Light and Dark mode support.
 
@@ -100,7 +117,3 @@ Per the assignment guidelines, here is how I used AI tools during development, i
 4. **UI Components, Themes & Localization**
    - **Prompt:** *"Create a NoticesScreen using Material 3 and easy_localization (EN/BN) with in-place card expand, unread indicators, category filter chips, and light/dark theme support."*
    - **My Action:** Replaced any hardcoded strings with translation keys, configured `GlobalMaterialLocalizations` delegates for Bengali, and verified color contrast in dark mode.
-
-5. **Debug Simulation Panel**
-   - **Prompt:** *"Build a bottom sheet widget with switches to simulate one-shot API load and save failures."*
-   - **My Action:** Verified that toggle state resets after a single failure trigger so testing remains deterministic.
