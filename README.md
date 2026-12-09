@@ -38,11 +38,9 @@ The presentation layer strictly imports only from `domain` and `core`. No screen
 
 ## Demo Video & Screen Recording
 
-A 30-second screen recording demonstrating skeleton loading, bilingual toggling, filter chips, optimistic mark-as-read, swipe gestures, and dark mode is embedded below:
+A 30-second screen recording demonstrating skeleton loading, bilingual toggling, filter chips, optimistic mark-as-read, swipe gestures, and dark mode is available below:
 
-<video src="assets/screenshots/Screen_recording_20261209_132532.mp4" controls width="100%" style="max-width: 600px;"></video>
-
-*(Direct link: [Notice 101 Screen Recording](assets/screenshots/Screen_recording_20261209_132532.mp4))*
+- 🎬 **Watch Demo Video (Google Drive)**: [Notice 101 Screen Recording](https://drive.google.com/file/d/1Ydxh3SwtWjcy1Da5TxTj06l4Kb4HCeEI/view?usp=sharing)
 
 ---
 
