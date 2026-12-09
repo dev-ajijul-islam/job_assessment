@@ -7,7 +7,6 @@ import '../domain/notices_repository.dart';
 import 'mock_notices_api.dart';
 import 'notice_dto.dart';
 
-/// Repository implementation backed by Dio and [MockNoticesInterceptor].
 class NoticesRepositoryImpl implements NoticesRepository {
   NoticesRepositoryImpl({
     required Dio dio,

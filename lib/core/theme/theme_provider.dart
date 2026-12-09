@@ -7,7 +7,6 @@ part 'theme_provider.g.dart';
 
 const _themeModeKey = 'notice_101_theme_mode';
 
-/// Manages the application's [ThemeMode] with persistence in [SharedPreferences].
 @Riverpod(keepAlive: true)
 class AppThemeMode extends _$AppThemeMode {
   @override
@@ -21,7 +20,6 @@ class AppThemeMode extends _$AppThemeMode {
     };
   }
 
-  /// Toggles between light and dark themes.
   Future<void> toggle(Brightness currentBrightness) async {
     final next = currentBrightness == Brightness.dark
         ? ThemeMode.light

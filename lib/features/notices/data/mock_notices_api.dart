@@ -14,8 +14,6 @@ part 'mock_notices_api.g.dart';
 
 const _readStateKey = 'notice_101_read_state_map';
 
-/// Dio mock adapter/interceptor that serves notices from `assets/mock/notices.json`,
-/// keeps read flags in memory, and persists overrides to [SharedPreferences].
 class MockNoticesInterceptor extends Interceptor {
   MockNoticesInterceptor({
     required SharedPreferences prefs,
@@ -73,7 +71,6 @@ class MockNoticesInterceptor extends Interceptor {
     await _prefs.setString(_readStateKey, jsonEncode(map));
   }
 
-  /// Resets in-memory notices and clears persisted read overrides.
   Future<void> reset() async {
     _inMemoryNotices = null;
     await _prefs.remove(_readStateKey);

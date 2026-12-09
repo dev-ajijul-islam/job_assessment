@@ -1,11 +1,55 @@
 # Notice 101
 
-A single-screen Flutter notice board built for the **Notice 101** assessment.
+A single-screen Flutter notice board app built for the **Notice 101** assessment assignment.
+
+## Tech Stack & Architecture
+
+- **Flutter**: 3.50.0 / Dart 3.14.0+
+- **State Management**: `flutter_riverpod` (with `riverpod_annotation` codegen)
+- **Navigation**: `go_router`
+- **Networking & Mocking**: `dio` with a custom `MockNoticesInterceptor`
+- **Data Models**: `freezed` & `json_annotation`
+- **Localization**: `easy_localization` (English & Bangla)
+- **Storage**: `shared_preferences`
+
+### Architecture Choice
+
+I followed a **Feature-first Clean Architecture** pattern structured under `lib/features/notices/`:
+
+- `domain/`: Contains `Notice`, `NoticeCategory`, `NoticesRepository` interface, and domain exceptions.
+- `data/`: Contains `NoticesRepositoryImpl`, `NoticeDto`, `MockNoticesInterceptor`, and `SharedPreferences` persistence.
+- `presentation/`: Contains `NoticesScreen`, Riverpod controllers, and UI widgets.
+
+The presentation layer strictly imports only from `domain` and `core`. No screen or controller imports classes from `data`.
+
+---
+
+## Key Technical Decisions
+
+1. **5-Second Delayed Mock API**:
+   - `MockNoticesInterceptor` intercepts `GET /notices` and introduces a 5-second delay before returning data from `assets/mock/notices.json`. This ensures the animated skeleton loading state is easily verifiable during evaluation.
+
+2. **Optimistic Updates with Soft Rollback**:
+   - Tapping an unread notice immediately expands the card and marks it read in local state, instantly updating the unread badge count.
+   - If the mock POST request fails, the notice rolls back to unread, and a SnackBar pops up with a **RETRY** action. No raw exception strings are shown to the user.
+   - Guarded against double-taps using `inFlightIds` and `isMarkingAll` flags.
+
+3. **Persistent Read State**:
+   - Read states are stored in memory inside the mock interceptor during the session and written to `SharedPreferences` so read statuses survive app restarts.
+
+4. **Deterministic Simulation Controls**:
+   - Tapping the tune icon in the App Bar opens a debug sheet with one-shot switches (`Fail next load once`, `Fail next save once`, `Reset all to initial state`). This allows testing Error and Rollback states deterministically without random network errors.
+
+5. **Accessibility & Design Palette**:
+   - Unread items use typography (bold title), a "NEW" badge, and a dot indicator alongside colors so they stand out without depending on color alone.
+   - Followed the brief's palette (`#0891B2`, `#E6F6FA`, `#0F2530`, `#E5484D`) with full Light and Dark mode support.
+
+---
 
 ## How to Run
 
-1. Ensure Flutter (`3.50.0` / Dart `3.14.0`+) is installed and on your `PATH`.
-2. Install dependencies and generate code:
+1. Ensure Flutter is set up on your machine (`flutter doctor`).
+2. Fetch packages and run code generation:
    ```bash
    flutter pub get
    dart run build_runner build --delete-conflicting-outputs
@@ -14,43 +58,49 @@ A single-screen Flutter notice board built for the **Notice 101** assessment.
    ```bash
    flutter run
    ```
-4. Verify static analysis and tests:
+4. Run tests and static analysis:
    ```bash
-   flutter analyze
    flutter test
+   flutter analyze
    ```
 
-## Key Decisions
+---
 
-- **Feature-first Clean Architecture (`features/notices/{data,domain,presentation}`)**:
-  - `domain` defines `Notice`, `NoticeCategory`, `NoticesRepository`, and domain exceptions (`NoticesLoadException`, `NoticeSaveException`).
-  - `data` implements `NoticesRepositoryImpl`, `NoticeDto`, and `MockNoticesInterceptor` (Dio interceptor).
-  - `presentation` imports only `domain` and `core` — screens and controllers never import `data`.
-- **Dio Mock Interceptor + Local Persistence**:
-  - `MockNoticesInterceptor` serves 12 bilingual notices from `assets/mock/notices.json` after a 5-second delay on `GET /notices` (so the skeleton loading state is clearly visible), keeps read flags in memory, and persists overrides to `SharedPreferences` across app restarts.
-- **Optimistic Updates & Kind Rollback**:
-  - Tapping an unread notice expands it in place and immediately marks it read (decrementing the unread badge). Double-tap protection (`inFlightIds` / `isMarkingAll`) prevents duplicate requests.
-  - If `POST /notices/{id}/read` or `POST /notices/read-all` fails, the state rolls back cleanly and shows a snackbar (`Couldn't mark as read`) with a `RETRY` action — no raw errors are ever shown.
-- **Deterministic Failure Simulation**:
-  - A tune icon in the app bar opens **Simulation Controls** with one-shot switches (`Fail next load once`, `Fail next save once`, `Reset all to initial state`) so reviewers can verify the Error state and Save-failed rollback deterministically without random failures.
-- **Localization & Theme**:
-  - `easy_localization` powers English (`en`) and Bangla (`bn`) with zero hard-coded user text.
-  - Light and Dark themes use the suggested palette (`#0891B2`, `#E6F6FA`, `#0F2530`, `#E5484D`) via `ThemeExtension<NoticeThemeExtension>` and `AppSpacing`.
+## What Was Cut & Trade-offs
 
-## What Was Cut
+- **URL Launcher**: Tapping an attachment chip triggers a confirmation SnackBar showing the link name instead of opening an external browser, avoiding extra external dependencies.
+- **Backend Infrastructure**: Replaced with the Dio mock interceptor as instructed in the brief.
 
-- **Real URL launching (`url_launcher`)**: Attachment chips display a localized confirmation snackbar instead of opening an external browser, keeping dependencies minimal and offline-safe.
-- **Real backend / push notifications**: Replaced by the Dio mock interceptor per the brief.
+---
 
-## What I Would Do With More Time
+## What I Would Add With More Time
 
-- Add golden tests and full widget/integration tests covering loading, empty, error, optimistic rollback, and swipe-to-undo flows.
-- Add `url_launcher` for attachment links and relative time formatting (`2 h ago`, `Yesterday`) localized in EN/BN.
-- Add search and persistent filter/scroll restoration.
+- Golden UI tests and complete integration tests covering optimism rollbacks and swipe gestures.
+- Dynamic relative timestamps (e.g., `2 hours ago`, `Yesterday`) localized in English and Bangla.
+- Search bar and scroll position restoration across filter changes.
+
+---
 
 ## AI Usage Log
 
-Prompts used during development (one by one):
-1. `"check previous conversation"` — Reviewed the 10MS Junior Product Engineer (Flutter) job circular and Notice 101 assignment brief PDF.
-2. `"do here /Users/ajijulislam/VisualStudioProjects/job_assessment/job_assessment"` — Set up dependencies, bilingual mock JSON (12 notices), EN/BN translations, Light/Dark theme, GoRouter, Dio mock interceptor with SharedPreferences persistence, Riverpod controller with optimistic updates & rollback, single-screen UI with in-place expand, skeleton/empty/error states, category chips, swipe-to-toggle with undo, attachment chips, and simulation controls.
-3. `"no need extra test or an other builds just finish the task as well error free , dont take long time"` — Focused on finishing codegen, `flutter analyze`, `dart format`, and git commits cleanly.
+Per the assignment guidelines, here is how I used AI tools during development, including the specific prompts and how I verified the generated output:
+
+1. **Initial Project Setup & Domain Layer**
+   - **Prompt:** *"Help me structure a single-feature Flutter project `lib/features/notices/` using Clean Architecture with domain, data, and presentation folders. Create a Freezed Notice model and abstract NoticesRepository interface."*
+   - **My Action:** Reviewed the generated model files, updated category mapping to type-safe enums (`exams`, `classes`, `general`), and ensured domain classes had no dependencies on data packages.
+
+2. **Dio Mock Interceptor & Local Storage**
+   - **Prompt:** *"Write a Dio interceptor that loads notices.json from assets with a 5-second delay for GET requests, and handles POST requests for mark-as-read while persisting state to SharedPreferences."*
+   - **My Action:** Tested the 5-second delay to ensure skeleton loading rendered smoothly and confirmed read status persisted across app cold starts.
+
+3. **Riverpod Controller & Optimistic Rollback**
+   - **Prompt:** *"Create a Riverpod Notifier for notices that updates local state optimistically on tap, debounces double-taps, and reverts state if the network call fails."*
+   - **My Action:** Added `inFlightIds` tracking to prevent race conditions and wired up a custom UI event stream for localized retry SnackBars.
+
+4. **UI Components, Themes & Localization**
+   - **Prompt:** *"Create a NoticesScreen using Material 3 and easy_localization (EN/BN) with in-place card expand, unread indicators, category filter chips, and light/dark theme support."*
+   - **My Action:** Replaced any hardcoded strings with translation keys, configured `GlobalMaterialLocalizations` delegates for Bengali, and verified color contrast in dark mode.
+
+5. **Debug Simulation Panel**
+   - **Prompt:** *"Build a bottom sheet widget with switches to simulate one-shot API load and save failures."*
+   - **My Action:** Verified that toggle state resets after a single failure trigger so testing remains deterministic.

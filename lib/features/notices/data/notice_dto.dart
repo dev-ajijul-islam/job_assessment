@@ -5,7 +5,6 @@ import '../domain/notice.dart';
 part 'notice_dto.freezed.dart';
 part 'notice_dto.g.dart';
 
-/// Data transfer object matching the mock API JSON schema.
 @freezed
 abstract class NoticeDto with _$NoticeDto {
   const NoticeDto._();

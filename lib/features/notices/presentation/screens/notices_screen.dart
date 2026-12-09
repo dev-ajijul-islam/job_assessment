@@ -13,7 +13,6 @@ import '../widgets/notice_empty_view.dart';
 import '../widgets/notice_error_view.dart';
 import '../widgets/notice_skeleton_list.dart';
 
-/// Single-screen Notice 101 board.
 class NoticesScreen extends ConsumerWidget {
   const NoticesScreen({super.key});
 
@@ -98,21 +97,24 @@ class NoticesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: AppSpacing.lg,
+        titleSpacing: AppSpacing.md,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'notices_title'.tr(),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                'notices_title'.tr(),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             if (unreadCount > 0) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs + 2),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
+                  horizontal: 8,
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
@@ -122,7 +124,7 @@ class NoticesScreen extends ConsumerWidget {
                 child: Text(
                   '$unreadCount',
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onPrimary,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -132,15 +134,16 @@ class NoticesScreen extends ConsumerWidget {
         ),
         actions: [
           if (viewState != null && unreadCount > 0)
-            TextButton(
+            IconButton(
+              tooltip: 'mark_all_read'.tr(),
               onPressed: viewState.isMarkingAll
                   ? null
                   : () => ref
                         .read(noticesControllerProvider.notifier)
                         .markAllAsRead(),
-              child: Text(
-                'mark_all_read'.tr(),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              icon: Icon(
+                Icons.done_all_rounded,
+                color: theme.colorScheme.primary,
               ),
             ),
           IconButton(
@@ -340,12 +343,13 @@ class _FilterBar extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          FilterChip(
-            label: Text('filter_all'.tr()),
+          _buildChip(
+            context: context,
+            label: 'filter_all'.tr(),
             selected:
                 viewState.filter == NoticeFilter.all &&
                 viewState.selectedCategory == null,
-            onSelected: (_) {
+            onSelected: () {
               controller.setFilter(NoticeFilter.all);
               if (viewState.selectedCategory != null) {
                 controller.setCategory(null);
@@ -353,14 +357,13 @@ class _FilterBar extends ConsumerWidget {
             },
           ),
           const SizedBox(width: AppSpacing.sm),
-          FilterChip(
-            label: Text(
-              unreadCount > 0
-                  ? '${'filter_unread'.tr()} ($unreadCount)'
-                  : 'filter_unread'.tr(),
-            ),
+          _buildChip(
+            context: context,
+            label: unreadCount > 0
+                ? '${'filter_unread'.tr()} ($unreadCount)'
+                : 'filter_unread'.tr(),
             selected: viewState.filter == NoticeFilter.unread,
-            onSelected: (_) {
+            onSelected: () {
               controller.setFilter(
                 viewState.filter == NoticeFilter.unread
                     ? NoticeFilter.all
@@ -369,25 +372,62 @@ class _FilterBar extends ConsumerWidget {
             },
           ),
           const SizedBox(width: AppSpacing.sm),
-          FilterChip(
-            label: Text('category_exams'.tr()),
+          _buildChip(
+            context: context,
+            label: 'category_exams'.tr(),
             selected: viewState.selectedCategory == NoticeCategory.exams,
-            onSelected: (_) => controller.setCategory(NoticeCategory.exams),
+            onSelected: () => controller.setCategory(NoticeCategory.exams),
           ),
           const SizedBox(width: AppSpacing.sm),
-          FilterChip(
-            label: Text('category_classes'.tr()),
+          _buildChip(
+            context: context,
+            label: 'category_classes'.tr(),
             selected: viewState.selectedCategory == NoticeCategory.classes,
-            onSelected: (_) => controller.setCategory(NoticeCategory.classes),
+            onSelected: () => controller.setCategory(NoticeCategory.classes),
           ),
           const SizedBox(width: AppSpacing.sm),
-          FilterChip(
-            label: Text('category_general'.tr()),
+          _buildChip(
+            context: context,
+            label: 'category_general'.tr(),
             selected: viewState.selectedCategory == NoticeCategory.general,
-            onSelected: (_) => controller.setCategory(NoticeCategory.general),
+            onSelected: () => controller.setCategory(NoticeCategory.general),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildChip({
+    required BuildContext context,
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
+    return FilterChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          color: selected ? Colors.white : theme.textTheme.bodyMedium?.color,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        ),
+      ),
+      selected: selected,
+      selectedColor: primaryColor,
+      checkmarkColor: Colors.white,
+      backgroundColor: theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      side: BorderSide(
+        color: selected
+            ? primaryColor
+            : theme.colorScheme.outline.withValues(alpha: 0.3),
+        width: selected ? 1.5 : 1.0,
+      ),
+      onSelected: (_) => onSelected(),
     );
   }
 }

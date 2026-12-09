@@ -7,10 +7,8 @@ import '../../domain/notices_repository.dart';
 part 'notices_controller.freezed.dart';
 part 'notices_controller.g.dart';
 
-/// Primary read/unread filter for the notice board.
 enum NoticeFilter { all, unread }
 
-/// One-shot UI feedback events emitted by [NoticesController].
 sealed class NoticeUiEvent {
   const NoticeUiEvent();
 }
@@ -36,7 +34,6 @@ class SwipeToggledEvent extends NoticeUiEvent {
   final bool markedRead;
 }
 
-/// Immutable view state for [NoticesScreen].
 @freezed
 abstract class NoticesViewState with _$NoticesViewState {
   const NoticesViewState._();
@@ -65,7 +62,6 @@ abstract class NoticesViewState with _$NoticesViewState {
   }
 }
 
-/// Holds the latest one-shot [NoticeUiEvent] for the screen to display a snackbar.
 @Riverpod(keepAlive: true)
 class NoticeUiEventNotifier extends _$NoticeUiEventNotifier {
   @override
@@ -80,7 +76,6 @@ class NoticeUiEventNotifier extends _$NoticeUiEventNotifier {
   }
 }
 
-/// Manages fetching, filtering, in-place expansion, and optimistic read updates.
 @riverpod
 class NoticesController extends _$NoticesController {
   @override

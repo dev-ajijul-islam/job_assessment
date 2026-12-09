@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'mock_failure_controller.g.dart';
 
-/// Holds one-shot failure simulation flags (no random errors).
 class MockFailureConfig {
   const MockFailureConfig({
     this.failNextLoadOnce = false,
@@ -22,7 +21,6 @@ class MockFailureConfig {
   bool get hasArmedFailure => failNextLoadOnce || failNextSaveOnce;
 }
 
-/// Riverpod controller for deterministic one-shot failure simulation.
 @Riverpod(keepAlive: true)
 class MockFailureController extends _$MockFailureController {
   @override

@@ -5,7 +5,6 @@ import '../../features/notices/presentation/screens/notices_screen.dart';
 
 part 'app_router.g.dart';
 
-/// Application router with a single notice board route (no detail screen).
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   return GoRouter(

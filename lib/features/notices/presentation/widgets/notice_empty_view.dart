@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Friendly empty state for "No notices yet", "You're all caught up", or empty category.
 class NoticeEmptyView extends StatelessWidget {
   const NoticeEmptyView({
     super.key,

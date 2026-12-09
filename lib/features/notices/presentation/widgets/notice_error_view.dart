@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Friendly error state with a Retry button (no raw error details shown).
 class NoticeErrorView extends StatelessWidget {
   const NoticeErrorView({super.key, required this.onRetry});
 
